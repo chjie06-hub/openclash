@@ -1,51 +1,273 @@
-[custom]
-; 规则集引用（基于 ACL4SSR 维护的规则源，支持 Mihomo/Clash Meta）
-ruleset=🎯 全球直连,https://githubusercontent.com
-ruleset=🎯 全球直连,https://githubusercontent.com
-ruleset=🛑 广告拦截,https://githubusercontent.com
-ruleset=🛑 广告拦截,https://githubusercontent.com
+# ==================== 策略组 (proxy-groups) ====================
+proxy-groups:
+  # 主出口
+  - name: 🚀 节点选择
+    type: select
+    proxies:
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇺🇸 美国节点
+      - 🌐 其他节点
+      - DIRECT
 
-; AI 规则（Gemini 与 Google AI 优先，兼容 OpenAI/Claude）
-ruleset=🤖 AI平台,https://githubusercontent.com
-ruleset=🤖 AI平台,https://githubusercontent.com
-ruleset=🤖 AI平台,https://githubusercontent.com
-ruleset=🤖 AI平台,https://githubusercontent.com
+  - name: ⚡ 自动选择
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    lazy: true
+    include-all: true
+    exclude-filter: "(?i)(到期|流量|官网|套餐|剩余|重置|机场|频道|通知|失联|倍率|过期|测试|备用)"
 
-; 常用流媒体与通讯
-ruleset=📹 YouTube,https://githubusercontent.com
-ruleset=📲 Telegram,https://githubusercontent.com
+  - name: 🛠️ 手动选择
+    type: select
+    include-all: true
+    exclude-filter: "(?i)(到期|流量|官网|套餐|剩余|重置|机场|频道|通知|失联|倍率|过期|测试|备用)"
 
-; 国内与兜底规则
-ruleset=🎯 全球直连,https://githubusercontent.com
-ruleset=🎯 全球直连,https://githubusercontent.com
-ruleset=🎯 全球直连,https://githubusercontent.com
-ruleset=🎯 全球直连,[]GEOIP,CN
-ruleset=🐟 漏网之鱼,[]FINAL
+  - name: ⚖️ 负载均衡
+    type: load-balance
+    strategy: consistent-hashing
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    include-all: true
+    exclude-filter: "(?i)(到期|流量|官网|套餐|剩余|重置|机场|频道|通知|失联|倍率|过期|测试|备用)"
 
-; ================= 策略组定义 =================
-; 基础总控与模式组
-custom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区`[]DIRECT
-custom_proxy_group=♻️ 自动选择`url-test`.*`http://gstatic.com`300,,50
-custom_proxy_group=👆 手动选择`select`.*
-custom_proxy_group=⚖️ 负载均衡`load-balance`.*`http://gstatic.com`300,,50
+  # 地区策略组
+  - name: 🇭🇰 香港节点
+    type: select
+    include-all: true
+    filter: "(?i)(港|HK|Hong Kong|HongKong)"
+    proxies:
+      - 🚀 节点选择
+      - DIRECT
 
-; 独立业务分组（均挂载完整模式与地区选项）
-custom_proxy_group=🤖 AI平台`select`[]🇺🇲 美国节点`[]🇯🇵 日本节点`[]🇸🇬 新加坡节点`[]🇹🇼 台湾节点`[]🇭🇰 香港节点`[]🌐 其他地区`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🚀 节点选择
-custom_proxy_group=📹 YouTube`select`[]🚀 节点选择`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区
-custom_proxy_group=📲 Telegram`select`[]🚀 节点选择`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区
+  - name: 🇹🇼 台湾节点
+    type: select
+    include-all: true
+    filter: "(?i)(台|TW|Taiwan)"
+    proxies:
+      - 🚀 节点选择
+      - DIRECT
 
-; 兜底与基础组
-custom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]🎯 全球直连`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区
-custom_proxy_group=🎯 全球直连`select`[]DIRECT`[]🚀 节点选择
-custom_proxy_group=🛑 广告拦截`select`[]REJECT`[]DIRECT
+  - name: 🇸🇬 新加坡节点
+    type: select
+    include-all: true
+    filter: "(?i)(狮|坡|SG|Singapore)"
+    proxies:
+      - 🚀 节点选择
+      - DIRECT
 
-; 地区自动测速分组（正则匹配常见机场命名）
-custom_proxy_group=🇭🇰 香港节点`url-test`(港|HK|hk|Hong Kong|HongKong|hongkong)`http://gstatic.com`300,,50
-custom_proxy_group=🇹🇼 台湾节点`url-test`(台|新北|彰化|TW|Taiwan)`http://gstatic.com`300,,50
-custom_proxy_group=🇸🇬 新加坡节点`url-test`(新加坡|坡|狮城|SG|Singapore)`http://gstatic.com`300,,50
-custom_proxy_group=🇯🇵 日本节点`url-test`(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)`http://gstatic.com`300,,50
-custom_proxy_group=🇺🇲 美国节点`url-test`(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)`http://gstatic.com`300,,50
-custom_proxy_group=🌐 其他地区`url-test`^(?!.*(港|HK|hk|Hong Kong|HongKong|hongkong|台|新北|彰化|TW|Taiwan|新加坡|坡|狮城|SG|Singapore|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States|流量|到期|官网|重置)).*`http://gstatic.com`300,,50
+  - name: 🇯🇵 日本节点
+    type: select
+    include-all: true
+    filter: "(?i)(日|JP|Japan)"
+    proxies:
+      - 🚀 节点选择
+      - DIRECT
 
-enable_rule_generator=true
-overwrite_original_rules=true
+  - name: 🇺🇸 美国节点
+    type: select
+    include-all: true
+    filter: "(?i)(美|US|United States|America)"
+    proxies:
+      - 🚀 节点选择
+      - DIRECT
+
+  - name: 🌐 其他节点
+    type: select
+    include-all: true
+    exclude-filter: "(?i)(港|HK|Hong Kong|HongKong|台|TW|Taiwan|狮|坡|SG|Singapore|日|JP|Japan|美|US|United States|America|到期|流量|官网|套餐|剩余|重置|机场|频道|通知|失联|倍率|过期|测试|备用)"
+    proxies:
+      - 🚀 节点选择
+      - DIRECT
+
+  # 业务分流策略组（每个都支持选自动/手动/负载均衡/各地区/直连）
+  - name: 🤖 Gemini
+    type: select
+    proxies:
+      - 🇺🇸 美国节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 新加坡节点
+      - 🇹🇼 台湾节点
+      - 🇭🇰 香港节点
+      - 🌐 其他节点
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🚀 节点选择
+      - DIRECT
+
+  - name: 📺 YouTube
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇺🇸 美国节点
+      - 🌐 其他节点
+      - DIRECT
+
+  - name: ✈️ Telegram
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇺🇸 美国节点
+      - 🌐 其他节点
+      - DIRECT
+
+  - name: 🔍 Google
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇺🇸 美国节点
+      - 🌐 其他节点
+      - DIRECT
+
+  - name: 🎬 国外媒体
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇺🇸 美国节点
+      - 🌐 其他节点
+      - DIRECT
+
+  - name: 🐟 漏网之鱼
+    type: select
+    proxies:
+      - 🚀 节点选择
+      - ⚡ 自动选择
+      - 🛠️ 手动选择
+      - ⚖️ 负载均衡
+      - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
+      - 🇸🇬 新加坡节点
+      - 🇯🇵 日本节点
+      - 🇺🇸 美国节点
+      - 🌐 其他节点
+      - DIRECT
+
+# ==================== 规则集 (rule-providers) ====================
+rule-providers:
+  Gemini:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google-gemini.yaml
+    path: ./ruleset/google-gemini.yaml
+    interval: 86400
+
+  YouTube:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/youtube.txt
+    path: ./ruleset/youtube.txt
+    interval: 86400
+
+  Telegram:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt
+    path: ./ruleset/telegramcidr.txt
+    interval: 86400
+
+  TelegramDomain:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegram.txt
+    path: ./ruleset/telegram.txt
+    interval: 86400
+
+  Google:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/google.txt
+    path: ./ruleset/google.txt
+    interval: 86400
+
+  ProxyMedia:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt
+    path: ./ruleset/proxy.txt
+    interval: 86400
+
+  Direct:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt
+    path: ./ruleset/direct.txt
+    interval: 86400
+
+  Private:
+    type: http
+    behavior: classical
+    url: https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt
+    path: ./ruleset/private.txt
+    interval: 86400
+
+# ==================== 分流规则 (rules) ====================
+rules:
+  # 局域网与国内直连优先
+  - RULE-SET,Private,DIRECT
+  - RULE-SET,Direct,DIRECT
+  - GEOIP,LAN,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT,no-resolve
+
+  # Gemini 专属域名（放 Google 之前，避免被通用 Google 规则提前吃掉）
+  - DOMAIN-SUFFIX,gemini.google.com,🤖 Gemini
+  - DOMAIN-SUFFIX,makersuite.google.com,🤖 Gemini
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🤖 Gemini
+  - DOMAIN-SUFFIX,bard.google.com,🤖 Gemini
+  - DOMAIN-KEYWORD,gemini,🤖 Gemini
+  - RULE-SET,Gemini,🤖 Gemini
+
+  # YouTube（放 Google 之前，避免被通用 Google 规则提前吃掉）
+  - DOMAIN-SUFFIX,googlevideo.com,📺 YouTube
+  - DOMAIN-SUFFIX,ytimg.com,📺 YouTube
+  - DOMAIN-SUFFIX,youtu.be,📺 YouTube
+  - DOMAIN-SUFFIX,youtube.com,📺 YouTube
+  - RULE-SET,YouTube,📺 YouTube
+
+  # Telegram
+  - RULE-SET,TelegramDomain,✈️ Telegram
+  - RULE-SET,Telegram,✈️ Telegram,no-resolve
+
+  # Google
+  - RULE-SET,Google,🔍 Google
+
+  # 国外媒体
+  - RULE-SET,ProxyMedia,🎬 国外媒体
+
+  # 最终兜底（防止任何未命中规则匹配不到）
+  - MATCH,🐟 漏网之鱼
