@@ -1,0 +1,51 @@
+[custom]
+; 规则集引用（基于 ACL4SSR 维护的规则源，支持 Mihomo/Clash Meta）
+ruleset=🎯 全球直连,https://githubusercontent.com
+ruleset=🎯 全球直连,https://githubusercontent.com
+ruleset=🛑 广告拦截,https://githubusercontent.com
+ruleset=🛑 广告拦截,https://githubusercontent.com
+
+; AI 规则（Gemini 与 Google AI 优先，兼容 OpenAI/Claude）
+ruleset=🤖 AI平台,https://githubusercontent.com
+ruleset=🤖 AI平台,https://githubusercontent.com
+ruleset=🤖 AI平台,https://githubusercontent.com
+ruleset=🤖 AI平台,https://githubusercontent.com
+
+; 常用流媒体与通讯
+ruleset=📹 YouTube,https://githubusercontent.com
+ruleset=📲 Telegram,https://githubusercontent.com
+
+; 国内与兜底规则
+ruleset=🎯 全球直连,https://githubusercontent.com
+ruleset=🎯 全球直连,https://githubusercontent.com
+ruleset=🎯 全球直连,https://githubusercontent.com
+ruleset=🎯 全球直连,[]GEOIP,CN
+ruleset=🐟 漏网之鱼,[]FINAL
+
+; ================= 策略组定义 =================
+; 基础总控与模式组
+custom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区`[]DIRECT
+custom_proxy_group=♻️ 自动选择`url-test`.*`http://gstatic.com`300,,50
+custom_proxy_group=👆 手动选择`select`.*
+custom_proxy_group=⚖️ 负载均衡`load-balance`.*`http://gstatic.com`300,,50
+
+; 独立业务分组（均挂载完整模式与地区选项）
+custom_proxy_group=🤖 AI平台`select`[]🇺🇲 美国节点`[]🇯🇵 日本节点`[]🇸🇬 新加坡节点`[]🇹🇼 台湾节点`[]🇭🇰 香港节点`[]🌐 其他地区`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🚀 节点选择
+custom_proxy_group=📹 YouTube`select`[]🚀 节点选择`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区
+custom_proxy_group=📲 Telegram`select`[]🚀 节点选择`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区
+
+; 兜底与基础组
+custom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]🎯 全球直连`[]♻️ 自动选择`[]👆 手动选择`[]⚖️ 负载均衡`[]🇭🇰 香港节点`[]🇹🇼 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🌐 其他地区
+custom_proxy_group=🎯 全球直连`select`[]DIRECT`[]🚀 节点选择
+custom_proxy_group=🛑 广告拦截`select`[]REJECT`[]DIRECT
+
+; 地区自动测速分组（正则匹配常见机场命名）
+custom_proxy_group=🇭🇰 香港节点`url-test`(港|HK|hk|Hong Kong|HongKong|hongkong)`http://gstatic.com`300,,50
+custom_proxy_group=🇹🇼 台湾节点`url-test`(台|新北|彰化|TW|Taiwan)`http://gstatic.com`300,,50
+custom_proxy_group=🇸🇬 新加坡节点`url-test`(新加坡|坡|狮城|SG|Singapore)`http://gstatic.com`300,,50
+custom_proxy_group=🇯🇵 日本节点`url-test`(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)`http://gstatic.com`300,,50
+custom_proxy_group=🇺🇲 美国节点`url-test`(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)`http://gstatic.com`300,,50
+custom_proxy_group=🌐 其他地区`url-test`^(?!.*(港|HK|hk|Hong Kong|HongKong|hongkong|台|新北|彰化|TW|Taiwan|新加坡|坡|狮城|SG|Singapore|日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan|美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States|流量|到期|官网|重置)).*`http://gstatic.com`300,,50
+
+enable_rule_generator=true
+overwrite_original_rules=true
